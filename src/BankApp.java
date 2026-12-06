@@ -91,7 +91,16 @@ public class BankApp {
      * If the file does not exist, display e.g. "File not found: src/accounts.txt"
      */
     private static void handleReadFile() {
-        // TODO (B)
+        System.out.print("Enter the pathname of the file to read: ");
+        String pathname = input.nextLine().trim();
+
+        try {
+            int count = bank.readFromFile(pathname);
+            System.out.println(count + " accounts were read from " + pathname);
+        } catch (FileNotFoundException e) {
+            // The file does not exist: show an error, then the menu is displayed again
+            System.out.println("File not found: " + pathname);
+        }
     }
 
     /**
@@ -100,8 +109,18 @@ public class BankApp {
      * false if the file cannot be created (display an error, show the menu again).
      */
     private static boolean handleSaveAndExit() {
-        // TODO (B)
-        return true;
+        System.out.print("Enter the pathname of the file to save: ");
+        String pathname = input.nextLine().trim();
+
+        try {
+            bank.writeToFile(pathname);
+            System.out.println("All accounts were saved to " + pathname + ". Goodbye!");
+            return true; // saved, so the program can end
+        } catch (FileNotFoundException e) {
+            // For example, the folder does not exist: stay in the program
+            System.out.println("Error: the file " + pathname + " cannot be created");
+            return false;
+        }
     }
 
     // ======================= Person C (Accounts) =======================
