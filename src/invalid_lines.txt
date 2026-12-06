@@ -1,0 +1,10 @@
+S, 3001, Good Saver, 100.00, 1.00
+S, 3002, Only Four Fields, 100.00
+X, 3003, Wrong Type, 100.00, 1.00
+S, 3004, Balance Not A Number, abc, 1.00
+S, 3001, Duplicate Number, 50.00, 1.00
+S, 3005, Negative Savings Balance, -5.00, 1.00
+S, 3006, Negative Interest Rate, 5.00, -1.00
+C, 3007, Negative Overdraft Limit, 10.00, -1.00
+C, 3008, Six Fields, 10.00, 1.00, extra
+C, 3009, Good Checker With Negative Balance, -20.00, 100.00
