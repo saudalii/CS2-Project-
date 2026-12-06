@@ -1,66 +1,51 @@
-/**
- * Account.java
- * Abstract base class for every bank account.
- *
- * OWNER: Person A
- */
+// Base class for all accounts (abstract, so we cannot create an Account directly)
 public abstract class Account {
-
-    private String accountNumber;
-    private String owner;
-    // protected so SavingsAccount and CheckingAccount can change it directly
-    // in monthlyUpdate() and in CheckingAccount.withdraw()
+    protected String accountNumber;
+    protected String owner;
     protected double balance;
 
-    /** Initializes the three data fields. */
     public Account(String accountNumber, String owner, double balance) {
-        // TODO (A)
+        this.accountNumber = accountNumber;
+        this.owner = owner;
+        this.balance = balance;
     }
 
     public String getAccountNumber() {
-        // TODO (A)
-        return null;
+        return accountNumber;
     }
 
     public String getOwner() {
-        // TODO (A)
-        return null;
+        return owner;
     }
 
     public double getBalance() {
-        // TODO (A)
-        return 0;
+        return balance;
     }
 
-    /**
-     * Adds the amount to the balance.
-     * @throws IllegalArgumentException "Amount must be positive" if amount is zero or negative
-     */
+    // Add money to the balance
     public void deposit(double amount) {
-        // TODO (A)
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        balance += amount;
     }
 
-    /**
-     * Subtracts the amount from the balance.
-     * @throws IllegalArgumentException if amount is zero or negative
-     * @throws InsufficientFundsException if amount is greater than the balance
-     */
+    // Take money from the balance
     public void withdraw(double amount) throws InsufficientFundsException {
-        // TODO (A)
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        if (amount > balance) {
+            throw new InsufficientFundsException(amount - balance);
+        }
+        balance -= amount;
     }
 
-    /** Each subclass applies its own monthly interest or fee. */
+    // Each subclass writes its own version
     public abstract void monthlyUpdate();
 
-    /**
-     * Returns accountNumber, owner and balance separated by commas,
-     * balance with 2 digits after the decimal point.
-     * Example: 1001, Ahmed Ali, 5000.00
-     * NOTE: Bank.writeToFile / readFromFile depend on this exact format.
-     */
     @Override
     public String toString() {
-        // TODO (A)
-        return "";
+        return String.format("%s, %s, %.2f", accountNumber, owner, balance);
     }
 }

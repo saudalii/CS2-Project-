@@ -1,34 +1,30 @@
-/**
- * SavingsAccount.java
- * A savings account that earns monthly interest.
- *
- * OWNER: Person A
- */
+// Savings account: gets interest every month
 public class SavingsAccount extends Account {
+    private double interestRate; // yearly rate in percent (3.00 means 3%)
 
-    private double interestRate; // annual rate in percent: 3.00 means 3%
-
-    /**
-     * @throws IllegalArgumentException if the balance or the interestRate is negative
-     */
     public SavingsAccount(String accountNumber, String owner, double balance, double interestRate) {
         super(accountNumber, owner, balance);
-        // TODO (A)
+        if (balance < 0) {
+            throw new IllegalArgumentException("Balance cannot be negative");
+        }
+        if (interestRate < 0) {
+            throw new IllegalArgumentException("Interest rate cannot be negative");
+        }
+        this.interestRate = interestRate;
     }
 
-    /** Adds one month of interest: balance * interestRate / 1200 */
+    public double getInterestRate() {
+        return interestRate;
+    }
+
+    // Add one month of interest
     @Override
     public void monthlyUpdate() {
-        // TODO (A)
+        balance += balance * interestRate / 1200;
     }
 
-    /**
-     * Starts with "S, ", then super.toString(), then the interest rate (2 decimals).
-     * Example: S, 1001, Ahmed Ali, 5000.00, 3.00
-     */
     @Override
     public String toString() {
-        // TODO (A)
-        return "";
+        return "S, " + super.toString() + String.format(", %.2f", interestRate);
     }
 }

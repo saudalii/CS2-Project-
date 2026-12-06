@@ -1,48 +1,41 @@
-/**
- * CheckingAccount.java
- * A checking account whose balance may go negative, down to -overdraftLimit.
- *
- * OWNER: Person A
- */
+// Checking account: the balance can go below zero up to the overdraft limit
 public class CheckingAccount extends Account {
-
     private double overdraftLimit;
 
-    /**
-     * @throws IllegalArgumentException if the overdraftLimit is negative
-     *
-     * IMPORTANT: a negative BALANCE is allowed here.
-     * accounts.txt has account 2002 at -150.00 and it is a valid line.
-     * Rejecting a negative starting balance is done in BankApp option 2 (Person C).
-     */
     public CheckingAccount(String accountNumber, String owner, double balance, double overdraftLimit) {
         super(accountNumber, owner, balance);
-        // TODO (A)
+        if (overdraftLimit < 0) {
+            throw new IllegalArgumentException("Overdraft limit cannot be negative");
+        }
+        this.overdraftLimit = overdraftLimit;
     }
 
-    /**
-     * Allowed if amount is not greater than balance + overdraftLimit.
-     * Otherwise throws InsufficientFundsException.
-     * Zero or negative amounts should still throw IllegalArgumentException.
-     */
+    public double getOverdraftLimit() {
+        return overdraftLimit;
+    }
+
+    // Allowed if amount is not more than balance + overdraft limit
     @Override
     public void withdraw(double amount) throws InsufficientFundsException {
-        // TODO (A)
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        if (amount > balance + overdraftLimit) {
+            throw new InsufficientFundsException(amount - (balance + overdraftLimit));
+        }
+        balance -= amount;
     }
 
-    /** Deducts a 10.00 fee, only if the balance is negative. */
+    // Charge a fee of 10.00 only if the balance is negative
     @Override
     public void monthlyUpdate() {
-        // TODO (A)
+        if (balance < 0) {
+            balance -= 10.00;
+        }
     }
 
-    /**
-     * Starts with "C, ", then super.toString(), then the overdraft limit (2 decimals).
-     * Example: C, 2001, Sara Omar, 1200.50, 500.00
-     */
     @Override
     public String toString() {
-        // TODO (A)
-        return "";
+        return "C, " + super.toString() + String.format(", %.2f", overdraftLimit);
     }
 }
