@@ -1,0 +1,24 @@
+# Compiled files
+*.class
+bin/
+out/
+build/
+
+# IDE files (everyone keeps their own)
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+nbproject/
+
+# Files saved while testing option 7
+output*.txt
+
+# Submission zip
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db

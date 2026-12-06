@@ -1,0 +1,5 @@
+S, 1001, Ahmed Ali, 5000.00, 3.00
+C, 2001, Sara Omar, 1200.50, 500.00
+S, 1002, Fatimah Saleh, 15250.75, 2.50
+C, 2002, Khalid Nasser, -150.00, 300.00
+C, 2003, Noura Hassan, 820.00, 1000.00
