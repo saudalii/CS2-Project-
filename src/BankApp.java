@@ -68,7 +68,7 @@ public class BankApp {
                         break;
                     case 5:
                         // Print all accounts and the total balance across the bank
-                        handleDisplayAccounts();
+                        handleDisplay();
                         break;
                     case 6:
                         // Apply monthly interest or overdraft fees across all accounts
@@ -148,7 +148,7 @@ public class BankApp {
      * then the amount. Withdraw it and display the new balance.
      * Catch any exception and display its message, e.g. "Insufficient funds: short by 750.00"
      */
-    private static void handleWithdraw() {
+    private static void handleWithdraw() throws InsufficientFundsException {
         // TODO (D)
     }
 
