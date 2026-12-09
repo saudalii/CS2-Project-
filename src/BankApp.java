@@ -33,14 +33,65 @@ public class BankApp {
     // ========================= Person D (Menu) =========================
 
     public static void main(String[] args) {
-        // TODO (D): display the menu repeatedly until the user enters 7
-        //   1 -> handleReadFile()        (B)
-        //   2 -> handleOpenAccount()     (C)
-        //   3 -> handleDeposit()         (D)
-        //   4 -> handleWithdraw()        (D)
-        //   5 -> handleDisplay()         (C)
-        //   6 -> handleMonthlyUpdate()   (C)
-        //   7 -> handleSaveAndExit()     (B)  stop only if it returns true
+        // Controls whether the main program loop continues running
+        boolean running = true;
+
+        // Keep showing the menu and handling actions until the user chooses to save and exit
+        while (running) {
+            // Print the menu, read the user's input, and return their numeric choice
+            int choice = displayMenu();
+
+            // Reject numbers outside 1-7 (and -1, which represents non-numeric input)
+            if (choice < 1 || choice > 7) {
+                System.out.println("Invalid choice. Enter a number from 1 to 7.");
+                continue;
+            }
+
+            try {
+                // Route the valid menu choice (1-7) to the corresponding action handler
+                switch (choice) {
+                    case 1:
+                        // Read accounts from a text file into the bank
+                        handleReadFile();
+                        break;
+                    case 2:
+                        // Prompt for account details and open a new Savings or Checking account
+                        handleOpenAccount();
+                        break;
+                    case 3:
+                        // Find an account and deposit money into it
+                        handleDeposit();
+                        break;
+                    case 4:
+                        // Find an account and withdraw money from it
+                        handleWithdraw();
+                        break;
+                    case 5:
+                        // Print all accounts and the total balance across the bank
+                        handleDisplayAccounts();
+                        break;
+                    case 6:
+                        // Apply monthly interest or overdraft fees across all accounts
+                        handleMonthlyUpdate();
+                        break;
+                    case 7:
+                        // Save accounts to a file; only stop the loop if saving succeeds
+                        if (handleSaveAndExit()) {
+                            running = false;
+                        }
+                        break;
+                }
+            } catch (NumberFormatException e) {
+                // Catch invalid numeric input inside handlers so the program does not crash
+                System.out.println("Invalid number input. Please try again.");
+            } catch (IllegalArgumentException | InsufficientFundsException e) {
+                // Display validation or withdrawal error messages without terminating the app
+                System.out.println(e.getMessage());
+            } catch (Exception e) {
+                // Safety net for any other unexpected exception during execution
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
     }
 
     /**
@@ -60,9 +111,27 @@ public class BankApp {
      *   ------------------------------
      *   Enter your choice (1 to 7):
      */
-    public static int displayMenu() {
-        // TODO (D)
-        return 0;
+    private static int displayMenu() {
+        // Print the menu header and options 1 through 7
+        System.out.println("Bank Account Management System");
+        System.out.println("------------------------------");
+        System.out.println("1. Read accounts from file");
+        System.out.println("2. Open a new account");
+        System.out.println("3. Deposit money");
+        System.out.println("4. Withdraw money");
+        System.out.println("5. Display all accounts");
+        System.out.println("6. Apply monthly update");
+        System.out.println("7. Save to file and exit");
+        System.out.println("------------------------------");
+        System.out.print("Enter your choice (1 to 7): ");
+
+        // Read the full line and trim whitespace to avoid Scanner newline issues
+        String line = input.nextLine().trim();
+        try {
+            return Integer.parseInt(line);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     /**
