@@ -33,6 +33,10 @@ public class BankApp {
     // ========================= Person D (Menu) =========================
 
     public static void main(String[] args) {
+        // Always use English number formatting (5000.00), even on a laptop set to
+        // Arabic or European number settings, so the output and the file format stay correct
+        java.util.Locale.setDefault(java.util.Locale.US);
+
         // Controls whether the main program loop continues running
         boolean running = true;
 
@@ -96,8 +100,9 @@ public class BankApp {
 
     /**
      * Displays the menu and returns the user's choice.
-     * If the choice is outside 1 to 7 or not a number, display
-     * "Invalid choice. Enter a number from 1 to 7." and display the menu again.
+     * Returns -1 if the user did not type a number. main() then displays
+     * "Invalid choice. Enter a number from 1 to 7." for anything outside 1 to 7
+     * and displays the menu again.
      *
      *   Bank Account Management System
      *   ------------------------------
@@ -137,19 +142,53 @@ public class BankApp {
     /**
      * Option 3: ask for the account number ("Account was not found" if missing),
      * then the amount. Deposit it and display the new balance.
-     * If deposit throws IllegalArgumentException, display its message.
+     *
+     * Errors are caught in main():
+     *   - "abc" as the amount -> NumberFormatException -> "Invalid number input"
+     *   - zero or negative    -> IllegalArgumentException -> "Amount must be positive"
      */
     private static void handleDeposit() {
-        // TODO (D)
+        System.out.print("Enter the account number: ");
+        String accountNumber = input.nextLine().trim();
+
+        Account account = bank.findAccount(accountNumber);
+        if (account == null) {
+            System.out.println("Account was not found");
+            return; // back to the menu
+        }
+
+        System.out.print("Enter the amount to deposit: ");
+        double amount = Double.parseDouble(input.nextLine().trim());
+
+        account.deposit(amount);
+        System.out.printf("New balance: %.2f%n", account.getBalance());
     }
 
     /**
      * Option 4: ask for the account number ("Account was not found" if missing),
      * then the amount. Withdraw it and display the new balance.
-     * Catch any exception and display its message, e.g. "Insufficient funds: short by 750.00"
+     *
+     * Errors are caught in main(), which displays their message:
+     *   - "abc" as the amount     -> NumberFormatException
+     *   - zero or negative        -> IllegalArgumentException ("Amount must be positive")
+     *   - not enough money        -> InsufficientFundsException ("Insufficient funds: short by 750.00")
      */
     private static void handleWithdraw() throws InsufficientFundsException {
-        // TODO (D)
+        System.out.print("Enter the account number: ");
+        String accountNumber = input.nextLine().trim();
+
+        Account account = bank.findAccount(accountNumber);
+        if (account == null) {
+            System.out.println("Account was not found");
+            return; // back to the menu
+        }
+
+        System.out.print("Enter the amount to withdraw: ");
+        double amount = Double.parseDouble(input.nextLine().trim());
+
+        // Polymorphism: a CheckingAccount uses its own withdraw() that allows the overdraft
+        account.withdraw(amount);
+        System.out.printf("New balance: %.2f%n", account.getBalance());
     }
 
     // ========================= Person B (Files) =========================
