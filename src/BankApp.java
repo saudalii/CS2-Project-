@@ -1,6 +1,3 @@
-import java.io.FileNotFoundException;
-import java.util.Scanner;
-
 /*
  * Computer Science II Programming Project - Fall 2026
  * Bank Account Management System
@@ -11,19 +8,17 @@ import java.util.Scanner;
  *   Name: ______________________   ID: __________
  *   Name: ______________________   ID: __________
  *
- * OWNERS:
- *   Person D (Menu)     -> main, displayMenu, option 3 (deposit), option 4 (withdraw)
- *   Person B (Files)    -> option 1 (read file), option 7 (save and exit)
- *   Person C (Accounts) -> option 2 (open account), option 5 (display), option 6 (monthly update)
- *
- * TEAM RULES
- *   - Read ALL keyboard input with input.nextLine(), then convert it with
- *     Integer.parseInt(...) or Double.parseDouble(...).
- *     Mixing nextInt()/nextDouble() with nextLine() makes the program skip inputs.
- *   - Catch NumberFormatException wherever you convert a number:
- *     display an error message and go back to the menu.
- *   - The program must never terminate because of an exception.
+ * BankApp contains the main method. It displays a menu repeatedly and lets the
+ * user read accounts from a file, open accounts, deposit, withdraw, display all
+ * accounts, apply the monthly update, and save all accounts to a file.
+ * All keyboard input is read with nextLine() and converted with Integer.parseInt
+ * or Double.parseDouble, and every exception is caught, so the program never
+ * terminates because of an exception.
  */
+
+import java.io.FileNotFoundException;
+import java.util.Scanner;
+
 public class BankApp {
 
     // Shared by all the methods below
@@ -239,14 +234,64 @@ public class BankApp {
      * Create the account and add it to the bank.
      * Display an error if the type is not S or C, the number already exists,
      * or the initial balance is negative (check the balance HERE, not in CheckingAccount).
+     *
+     * Errors are caught in main():
+     *   - "abc" for a number          -> NumberFormatException -> "Invalid number input"
+     *   - negative rate or limit       -> IllegalArgumentException from the constructor
      */
     private static void handleOpenAccount() {
-        // TODO (C)
+        System.out.print("Enter the account type (S or C): ");
+        String type = input.nextLine().trim().toUpperCase(); // accept s and c too
+        if (!type.equals("S") && !type.equals("C")) {
+            System.out.println("Invalid account type. Enter S or C.");
+            return;
+        }
+
+        System.out.print("Enter the account number: ");
+        String accountNumber = input.nextLine().trim();
+        // A comma would break the file format, because fields are separated by commas
+        if (accountNumber.isEmpty() || accountNumber.contains(",")) {
+            System.out.println("Invalid account number");
+            return;
+        }
+        if (bank.findAccount(accountNumber) != null) {
+            System.out.println("Account number " + accountNumber + " already exists");
+            return;
+        }
+
+        System.out.print("Enter the owner name: ");
+        String owner = input.nextLine().trim();
+        if (owner.isEmpty() || owner.contains(",")) {
+            System.out.println("Invalid owner name");
+            return;
+        }
+
+        System.out.print("Enter the initial balance: ");
+        double balance = Double.parseDouble(input.nextLine().trim());
+        // Checked here for both types: a checking account may go negative later, but not start negative
+        if (balance < 0) {
+            System.out.println("Initial balance cannot be negative");
+            return;
+        }
+
+        Account account;
+        if (type.equals("S")) {
+            System.out.print("Enter the interest rate (for example 3.00 for 3%): ");
+            double interestRate = Double.parseDouble(input.nextLine().trim());
+            account = new SavingsAccount(accountNumber, owner, balance, interestRate);
+        } else {
+            System.out.print("Enter the overdraft limit: ");
+            double overdraftLimit = Double.parseDouble(input.nextLine().trim());
+            account = new CheckingAccount(accountNumber, owner, balance, overdraftLimit);
+        }
+
+        bank.addAccount(account);
+        System.out.println("Account " + accountNumber + " was opened for " + owner);
     }
 
     /** Option 5: display all the accounts and the total balance. */
     private static void handleDisplay() {
-        // TODO (C)
+        bank.displayAccounts();
     }
 
     /**
@@ -254,6 +299,7 @@ public class BankApp {
      * e.g. "Monthly update was applied to 5 accounts"
      */
     private static void handleMonthlyUpdate() {
-        // TODO (C)
+        bank.monthlyUpdate(); // interest for savings, fee for negative checking (polymorphism)
+        System.out.println("Monthly update was applied to " + bank.getAccountCount() + " accounts");
     }
 }

@@ -26,18 +26,35 @@ public class Bank {
      * @throws IllegalArgumentException if an account with the same number already exists
      */
     public void addAccount(Account a) {
-        // TODO (C)
+        // Two accounts can never share the same account number
+        if (findAccount(a.getAccountNumber()) != null) {
+            throw new IllegalArgumentException("Account number " + a.getAccountNumber() + " already exists");
+        }
+        accounts.add(a);
     }
 
     /** Returns the account with this number, or null if it was not found. */
     public Account findAccount(String accountNumber) {
-        // TODO (C)
-        return null;
+        for (Account a : accounts) {
+            if (a.getAccountNumber().equals(accountNumber)) {
+                return a;
+            }
+        }
+        return null; // no account has this number
     }
 
     /** Displays every account on its own line, followed by the total balance. */
     public void displayAccounts() {
-        // TODO (C)
+        if (accounts.isEmpty()) {
+            System.out.println("There are no accounts");
+        }
+
+        double total = 0;
+        for (Account a : accounts) {
+            System.out.println(a); // uses the subclass toString(), e.g. "S, 1001, Ahmed Ali, 5000.00, 3.00"
+            total += a.getBalance();
+        }
+        System.out.printf("Total balance: %.2f%n", total);
     }
 
     /**
@@ -45,13 +62,15 @@ public class Bank {
      * checking accounts get a fee: this is polymorphism.
      */
     public void monthlyUpdate() {
-        // TODO (C)
+        for (Account a : accounts) {
+            // The same call runs SavingsAccount.monthlyUpdate() or CheckingAccount.monthlyUpdate()
+            a.monthlyUpdate();
+        }
     }
 
     /** Helper (not in the spec): number of accounts, used by menu option 6. */
     public int getAccountCount() {
-        // TODO (C)
-        return 0;
+        return accounts.size();
     }
 
     // ========================= Person B (Files) =========================
